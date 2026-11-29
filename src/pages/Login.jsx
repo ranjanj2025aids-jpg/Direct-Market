@@ -53,20 +53,14 @@ if (userData.role === "farmer") {
         </h2>
 
         <input
-          type="email"
-          name="email"
-          placeholder="Enter Email"
-          value={loginData.email}
+          type="email"name="email"placeholder="Enter Email"value={loginData.email}
           onChange={handleChange}
           className="w-full border p-3 rounded-lg mb-4"
           required
         />
 
         <input
-          type="password"
-          name="password"
-          placeholder="Enter Password"
-          value={loginData.password}
+          type="password"name="password"placeholder="Enter Password"value={loginData.password}
           onChange={handleChange}
           className="w-full border p-3 rounded-lg mb-4"
           required

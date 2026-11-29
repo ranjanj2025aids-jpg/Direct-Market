@@ -5,7 +5,7 @@ import Navigation from "./components/Navigation";
 import Home from "./pages/home";
 import Login from "./pages/Login";
 import Register from "./pages/register";
-import FarmerDashboard from "./pages/FarmerDashboard";
+import FarmerDashboard from "./pages/farmerdashboard";
 
 function App() {
   const [userData, setUserData] = useState({ name: "", email: "", password: "", role: "" });
