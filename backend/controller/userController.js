@@ -92,7 +92,7 @@ async function loginUser(req, res) {
     } else {
       return res.status(401).json({
         success: false,
-        message: "Incorrect password"
+        message: "Invalid password"
       });
     }
   } catch (error) {
