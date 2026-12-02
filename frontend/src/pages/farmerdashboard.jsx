@@ -1,9 +1,27 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import API from "../components/FormSchema/api.js";
 
 function FarmerDashboard() {
   const [products, setProducts] = useState(["Tomato", "Onion", "Potato"]);
   const [name, setName] = useState("");
+
+  const navigate = useNavigate();
+const [userdata, setUserdata] = useState("");
+
+  const checkendpoint = async () => {
+  try {
+    const response = await API.get("/users/profile");
+    setUserdata(response.data.user);
+    console.log(response.data);
+  } catch (error) {
+    alert("Please login again");
+    navigate("/login");
+  }
+};
+    useEffect(() => {
+    checkendpoint();
+  }, []);
 
   function addProduct() {
     if (name !== "") {

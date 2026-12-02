@@ -17,7 +17,7 @@ function Login() {
     });
   }
 
-  async function handleLogin(e) {
+  const handleLogin= async (e)=> {
     e.preventDefault();
 
     const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
@@ -26,6 +26,8 @@ function Login() {
       const response = await axios.post(apiUrl + "/users/login", loginData);
 
       if (response.data.success === true) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(response.data.user));
         alert("Login Successful!");
 
         if (response.data.user.role === "farmer") {
