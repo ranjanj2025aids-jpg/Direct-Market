@@ -1,33 +1,34 @@
+
 const User = require("../models/user");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-const registerUser = async(req, res) => {
+const registerUser = async (req, res, next) => {
   try {
-    if (req.body === undefined || req.body === null) {
-      return res.status(400).json({
-        message: "All fields are required"
-      });
+    if (!req.body) {
+      const error = new Error("All fields are required");
+      error.statusCode = 400;
+      throw error;
     }
 
     const { name, email, password, role } = req.body;
 
     if (!name || !email || !password || !role) {
-      return res.status(400).json({
-        message: "All fields are required"
-      });
+      const error = new Error("All fields are required");
+      error.statusCode = 400;
+      throw error;
     }
 
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
-      return res.status(409).json({
-        success: false,
-        message: "User already exists"
-      });
+      const error = new Error("User already exists");
+      error.statusCode = 409;
+      throw error;
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
+
     const user = new User({
       name,
       email,
@@ -41,77 +42,73 @@ const registerUser = async(req, res) => {
       success: true,
       message: "Registration successful"
     });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Registration failed"
-    });
-  }
-}
 
-  const loginUser = async(req, res) => {
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+const loginUser = async (req, res, next) => {
   try {
-    if (req.body === undefined || req.body === null) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required"
-      });
+    if (!req.body) {
+      const error = new Error("Email and password are required");
+      error.statusCode = 400;
+      throw error;
     }
 
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required"
-      });
+      const error = new Error("Email and password are required");
+      error.statusCode = 400;
+      throw error;
     }
 
     const user = await User.findOne({ email });
 
-    if (user === null) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found"
-      });
+    if (!user) {
+      const error = new Error("User not found");
+      error.statusCode = 404;
+      throw error;
     }
 
-    const passwordIsCorrect = await bcrypt.compare(password, user.password);
+    const passwordIsCorrect = await bcrypt.compare(
+      password,
+      user.password
+    );
 
-    if (passwordIsCorrect) {
-      const token = jwt.sign(
-  {
-    id: user._id,
-    role: user.role
-  },
-  process.env.JWT_SECRET,
-  { expiresIn: "1d" }
-);
-      return res.status(200).json({
-        token: token,
-        success: true,
-        message: "Login successful",
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-          role: user.role
-        }
-      });
-    } else {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid password"
-      });
+    if (!passwordIsCorrect) {
+      const error = new Error("Invalid password");
+      error.statusCode = 401;
+      throw error;
     }
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Login failed"
+
+    const token = jwt.sign(
+      {
+        id: user._id,
+        role: user.role
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Login successful",
+      token: token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
     });
+
+  } catch (error) {
+    next(error);
   }
-}
+};
+
 
 module.exports = { registerUser, loginUser };
